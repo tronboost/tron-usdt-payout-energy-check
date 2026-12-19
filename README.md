@@ -32,6 +32,26 @@ TRON's dynamic energy model can change these numbers, so re-measure instead of h
 - The public TronGrid endpoint is rate-limited. A free key can be set as `TRONGRID_API_KEY`; it is sent in the `TRON-PRO-API-KEY` header.
 - Some Cloudflare-fronted APIs refuse Python's default user agent, so the script sets its own.
 
+## Bandwidth too: will the transfer burn TRX?
+
+Energy is only half of the fee. A USDT transfer also uses about **345 bytes of Bandwidth**. Every address gets **600 free bytes a day**, so free Bandwidth covers one USDT transfer a day; a second one the same day burns the whole 345 bytes (0.345 TRX at 1,000 sun per byte), because the node never mixes free and burned Bandwidth in one transfer.
+
+```
+python3 bandwidth_check.py [SENDER_ADDRESS] [RECEIVER_ADDRESS]
+```
+
+It reads `getFreeNetLimit` and `getTransactionFee` from the chain, builds the transfer with `/wallet/triggersmartcontract` (never signed or sent) to count its bytes, and reads what the sender has left with `/wallet/getaccountresource`. Output on TRON mainnet, 19 December 2026 (TronGrid), for an address with no staked TRX:
+
+```
+free bandwidth per day: 600 bytes; burn price: 1000 sun per byte
+this USDT transfer needs about 345 bytes
+TAYmLrLrJy9g6LLRVFQ7TVnBQEvp8bDES8: 600 free + 0 staked bytes left
+covered by today's free bandwidth: burns 0 TRX
+free bandwidth alone covers 1 USDT transfer(s) a day
+```
+
+Cross-check the same day: of the 12 newest USDT transfers on chain, 11 used 345 bytes; 6 of those burned exactly 0.345 TRX and 5 burned nothing.
+
 ## Full walk-through
 
 The article this code comes from, with the numbers behind it and when to stake, rent or burn:
